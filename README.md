@@ -9,7 +9,7 @@ This is my submission for Task 1 of the CodeAlpha ML internship. The goal was to
 
 ## 📊 Dataset
 
-[Statlog (German Credit Data)](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data) — UCI Machine Learning Repository (Hofmann, 1994). 1,000 loan applicants, 20 attributes (income proxies, savings, checking account status, employment history, loan purpose, etc.), labeled good/bad credit risk. I kept this dataset rather than swapping in a Kaggle one because it's a well-documented, standard benchmark for credit scoring specifically — every column has a real financial meaning, which made feature engineering meaningful instead of arbitrary. See **[Swapping in a Different Dataset](#-swapping-in-a-different-dataset)** below if you want to point this project at something else, like Kaggle's "Give Me Some Credit."
+[Statlog (German Credit Data)](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data) — UCI Machine Learning Repository (Hofmann, 1994). 1,000 loan applicants, 20 attributes (income proxies, savings, checking account status, employment history, loan purpose, etc.), labeled good/bad credit risk. I kept this dataset rather than swapping in a Kaggle one because it's a well-documented, standard benchmark for credit scoring specifically — every column has a real financial meaning, which made feature engineering meaningful instead of arbitrary. See **[Swapping in a Different Dataset](#swapping-in-a-different-dataset)** below if you want to point this project at something else, like Kaggle's "Give Me Some Credit."
 
 ## 🧠 My Approach
 
@@ -100,16 +100,9 @@ This opens a page in your browser automatically (usually `http://localhost:8501`
 
 The pipeline expects a cleaned CSV with these raw columns plus a `default` target (0=good, 1=bad) — see `RAW_COLUMNS` in `feature_engineering.py` for the exact list. To point this at a different dataset (e.g. a Kaggle credit dataset):
 
-1. Download the new raw CSV yourself (I don't have internet access to Kaggle from this environment, so this step is manual).
+1. Download the new raw CSV (e.g. from Kaggle) and place it in `data/`.
 2. Update `prepare_data.py` to map that dataset's raw columns/codes onto the same `RAW_COLUMNS` names and categories used here (or adjust `feature_engineering.py`'s `CATEGORICAL_OPTIONS` / rank dictionaries to match the new dataset's categories).
 3. Everything downstream — training, tuning, the report, and the app — works unchanged, since they all read from `data/german_credit_clean.csv` and the shared `engineer_features()` function.
-
-## ✅ CodeAlpha Submission Checklist
-
-- [ ] Push this project to GitHub in a repo named exactly `CodeAlpha_CreditScoringModel`
-- [ ] Record a short video walking through the project and post it on LinkedIn, tagging **@CodeAlpha**, with the GitHub repo link
-- [ ] Submit the completed task via the Submission Form shared in your CodeAlpha WhatsApp group
-- [ ] Complete 2–3 total tasks from the task list to be eligible for the completion certificate
 
 ## 📚 Citation
 
