@@ -22,7 +22,7 @@ ROOT = pathlib.Path(__file__).parent
 MODEL_PATH = ROOT / "models" / "credit_scoring_pipeline.joblib"
 OUT = ROOT / "outputs"
 
-st.set_page_config(page_title="Credit Risk Predictor", page_icon="\U0001F4B3", layout="wide")
+st.set_page_config(page_title="Credit Risk Predictor — Wareesha Khan", page_icon="\U0001F4B3", layout="wide")
 
 # ---------------------------------------------------------------------------
 # Theme (matches Credit_Risk_Report.html — dossier / ledger palette)
@@ -60,7 +60,7 @@ def load_model():
 
 pipeline = load_model()
 
-st.markdown('<div class="case-tag">CodeAlpha Internship &middot; Task 1 &middot; Live Predictor</div>', unsafe_allow_html=True)
+st.markdown('<div class="case-tag">CodeAlpha Internship &middot; Task 1 &middot; Live Predictor &middot; by Wareesha Khan</div>', unsafe_allow_html=True)
 st.title("Credit Risk Predictor")
 st.caption("Enter an applicant's details below. The model returns a live good / bad credit risk verdict, trained on the Statlog German Credit Data.")
 
@@ -183,3 +183,6 @@ with tab_insights:
         fpath = OUT / fname
         if fpath.exists():
             img_cols[i % 2].image(str(fpath), caption=caption, use_container_width=True)
+
+st.markdown("---")
+st.caption("Built by **Wareesha Khan** &middot; CodeAlpha Machine Learning Internship &middot; Task 1: Credit Scoring Model", unsafe_allow_html=True)

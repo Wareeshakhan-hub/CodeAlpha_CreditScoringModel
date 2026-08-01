@@ -54,10 +54,29 @@ CATEGORICAL_OPTIONS = {
 SAVINGS_RANK = {"unknown/none": 0, "< 100 DM": 1, "100-500 DM": 2, "500-1000 DM": 3, ">= 1000 DM": 4}
 CHECKING_RANK = {"no checking account": 0, "< 0 DM": 1, "0-200 DM": 2, ">= 200 DM": 3}
 
+# Ordinal quality of past credit history, worst -> best
+CREDIT_HISTORY_RANK = {
+    "critical account / other credits elsewhere": 0,
+    "delay in past": 1,
+    "no credits taken": 2,
+    "existing credits paid duly": 3,
+    "all credits paid duly (this bank)": 4,
+}
+
+# Rough numeric years for each employment_since bracket (midpoint estimate)
+EMPLOYMENT_YEARS_EST = {
+    "unemployed": 0,
+    "< 1 year": 0.5,
+    "1-4 years": 2.5,
+    "4-7 years": 5.5,
+    ">= 7 years": 8,
+}
+
 
 def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Adds credit_per_month, financial_cushion, and age_group to a raw dataframe.
-    Must be applied identically at training time and at prediction time."""
+    """Adds engineered features to a raw dataframe. Must be applied identically
+    at training time and at prediction time (that's why this lives in one
+    shared module instead of being copy-pasted into each script)."""
     df = df.copy()
 
     df["credit_per_month"] = df["credit_amount"] / df["duration_months"]
@@ -71,5 +90,21 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
         labels=["18-25", "26-35", "36-45", "46-60", "60+"],
     )
 
-    df = df.drop(columns=["savings_score", "checking_score"])
+    # --- new features ---
+    # Proxy debt-to-income ratio. This dataset has no raw income column, so we
+    # approximate income pressure using installment_rate_pct, which is already
+    # coded as "installment as % of disposable income" (1 = lowest bracket,
+    # 4 = highest), scaled by the applicant's monthly credit burden.
+    df["debt_to_income_ratio"] = df["credit_per_month"] * df["installment_rate_pct"] / 100
+
+    # Turn the credit_history category into an ordinal score (higher = cleaner
+    # history) so the model also sees it as a single numeric signal, in
+    # addition to the one-hot encoded version used elsewhere in the pipeline.
+    df["credit_history_score"] = df["credit_history"].map(CREDIT_HISTORY_RANK)
+
+    # Overall stability: years settled in current job + years at current address
+    df["employment_years_est"] = df["employment_since"].map(EMPLOYMENT_YEARS_EST)
+    df["stability_score"] = df["employment_years_est"] + df["present_residence_since"]
+
+    df = df.drop(columns=["savings_score", "checking_score", "employment_years_est"])
     return df

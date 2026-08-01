@@ -43,6 +43,8 @@ def build_report():
     roc_b64 = b64(OUT / "roc_curves.png")
     cm_b64 = b64(OUT / "confusion_matrix.png")
     feat_b64 = b64(OUT / "feature_importance.png")
+    corr_b64 = b64(OUT / "correlation_heatmap.png")
+    eng_box_b64 = b64(OUT / "engineered_features_boxplot.png")
 
     generated = datetime.datetime.now().strftime("%d %b %Y, %H:%M")
     case_no = datetime.datetime.now().strftime("CS-%Y%m%d")
@@ -214,7 +216,7 @@ def build_report():
 
   <div class="masthead">
     <div>
-      <div class="case">Case File {case_no} &middot; CodeAlpha Internship, Task 1</div>
+      <div class="case">Case File {case_no} &middot; CodeAlpha Internship, Task 1 &middot; by Wareesha Khan</div>
       <h1>Credit Risk<br>Analysis Dossier</h1>
       <div class="subtitle">Statlog German Credit Data &middot; 1,000 applicants &middot; generated {generated}</div>
     </div>
@@ -245,8 +247,22 @@ def build_report():
 
   <div class="entry">
     <div class="entry-label">Entry 02</div>
+    <h2>Feature Engineering</h2>
+    <p>Beyond the raw attributes, six engineered signals were added: <code>credit_per_month</code>, <code>financial_cushion</code>, <code>age_group</code>, and three newer additions — <code>debt_to_income_ratio</code> (monthly credit burden scaled by installment-rate bracket, since the dataset has no raw income figure), <code>credit_history_score</code> (past credit history turned into an ordinal 0&ndash;4 scale), and <code>stability_score</code> (years employed plus years at current residence). The boxplots below show how cleanly each new feature separates good from bad applicants.</p>
+    <div class="chart-card">
+      <img src="data:image/png;base64,{eng_box_b64}" alt="Engineered features by risk class">
+      <div class="cap">Fig. 2 — New engineered features grouped by credit risk outcome.</div>
+    </div>
+    <div class="chart-card" style="margin-top:16px;">
+      <img src="data:image/png;base64,{corr_b64}" alt="Correlation heatmap">
+      <div class="cap">Fig. 3 — Correlation heatmap across all numeric features and the target.</div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-label">Entry 03</div>
     <h2>Model Comparison</h2>
-    <p>Three classifiers were trained on identical preprocessed data (scaled numerics, one-hot categoricals, class-balanced weighting) and ranked by ROC-AUC — the ability to separate good applicants from bad ones across every decision threshold.</p>
+    <p>Four classifiers — Logistic Regression, Decision Tree, Random Forest, and XGBoost — were trained on identical preprocessed data (scaled numerics, one-hot categoricals, class-balanced weighting) and ranked by ROC-AUC — the ability to separate good applicants from bad ones across every decision threshold.</p>
     <table>
       <thead><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th></tr></thead>
       <tbody>{rows_html}
@@ -254,32 +270,32 @@ def build_report():
     </table>
     <div class="chart-card" style="margin-top:20px;">
       <img src="data:image/png;base64,{roc_b64}" alt="ROC curves">
-      <div class="cap">Fig. 2 — ROC curves for all three baseline models.</div>
-    </div>
-  </div>
-
-  <div class="entry">
-    <div class="entry-label">Entry 03</div>
-    <h2>Where the Winning Model Goes Wrong</h2>
-    <p>Even the best model makes mistakes — the confusion matrix below shows exactly which applicants the tuned {best_name} misclassified on the held-out test set of 200 applicants.</p>
-    <div class="chart-card">
-      <img src="data:image/png;base64,{cm_b64}" alt="Confusion matrix">
-      <div class="cap">Fig. 3 — Confusion matrix, tuned {best_name} on the test set.</div>
+      <div class="cap">Fig. 4 — ROC curves for all four baseline models.</div>
     </div>
   </div>
 
   <div class="entry">
     <div class="entry-label">Entry 04</div>
-    <h2>What Drives the Verdict</h2>
-    <p>Feature importances reveal which attributes the model leans on most heavily when separating good credit risks from bad ones.</p>
+    <h2>Where the Winning Model Goes Wrong</h2>
+    <p>Even the best model makes mistakes — the confusion matrix below shows exactly which applicants the tuned {best_name} misclassified on the held-out test set of 200 applicants.</p>
     <div class="chart-card">
-      <img src="data:image/png;base64,{feat_b64}" alt="Feature importance">
-      <div class="cap">Fig. 4 — Top 15 feature importances, {best_name}.</div>
+      <img src="data:image/png;base64,{cm_b64}" alt="Confusion matrix">
+      <div class="cap">Fig. 5 — Confusion matrix, tuned {best_name} on the test set.</div>
     </div>
   </div>
 
   <div class="entry">
     <div class="entry-label">Entry 05</div>
+    <h2>What Drives the Verdict</h2>
+    <p>Feature importances reveal which attributes the model leans on most heavily when separating good credit risks from bad ones.</p>
+    <div class="chart-card">
+      <img src="data:image/png;base64,{feat_b64}" alt="Feature importance">
+      <div class="cap">Fig. 6 — Top 15 feature importances, {best_name}.</div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-label">Entry 06</div>
     <h2>Verdict</h2>
     <div class="verdict-box">
       <div class="v-icon">&#10003;</div>
@@ -291,7 +307,7 @@ def build_report():
 
   <footer>
     <span>Dataset: Hofmann, H. (1994). Statlog (German Credit Data), UCI ML Repository.</span>
-    <span>Generated by generate_report.py &middot; CodeAlpha_CreditScoringModel</span>
+    <span>Built by Wareesha Khan &middot; CodeAlpha_CreditScoringModel</span>
   </footer>
 
 </div>

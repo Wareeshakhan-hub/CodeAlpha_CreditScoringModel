@@ -2,11 +2,16 @@
 credit_scoring_model.py
 ------------------------
 CodeAlpha Machine Learning Internship - Task 1: Credit Scoring Model
+By Wareesha Khan
 
 Predicts whether a loan applicant is a good or bad credit risk using the
 Statlog German Credit Data. Trains and compares Logistic Regression,
-Decision Tree, and Random Forest classifiers, then evaluates each with
-Precision, Recall, F1-Score, and ROC-AUC.
+Decision Tree, Random Forest, and XGBoost classifiers, then evaluates each
+with Precision, Recall, F1-Score, and ROC-AUC.
+
+Engineered features (see feature_engineering.py): credit_per_month,
+financial_cushion, age_group, debt_to_income_ratio, credit_history_score,
+and stability_score.
 """
 
 import warnings
@@ -26,6 +31,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
 from sklearn.metrics import (
     precision_score, recall_score, f1_score, roc_auc_score,
     confusion_matrix, classification_report, roc_curve
@@ -75,10 +81,20 @@ preprocessor = ColumnTransformer(transformers=[
 # ---------------------------------------------------------------------------
 # 5. Define models
 # ---------------------------------------------------------------------------
+# XGBoost has no built-in class_weight="balanced" option like sklearn models,
+# so we compute the equivalent imbalance ratio by hand for scale_pos_weight.
+neg, pos = (y_train == 0).sum(), (y_train == 1).sum()
+xgb_scale_pos_weight = neg / pos
+
 models = {
     "Logistic Regression": LogisticRegression(max_iter=1000, class_weight="balanced", random_state=RANDOM_STATE),
     "Decision Tree": DecisionTreeClassifier(max_depth=5, class_weight="balanced", random_state=RANDOM_STATE),
     "Random Forest": RandomForestClassifier(n_estimators=300, max_depth=8, class_weight="balanced", random_state=RANDOM_STATE),
+    "XGBoost": XGBClassifier(
+        n_estimators=300, max_depth=4, learning_rate=0.05,
+        scale_pos_weight=xgb_scale_pos_weight, eval_metric="logloss",
+        random_state=RANDOM_STATE,
+    ),
 }
 
 results = {}
@@ -123,6 +139,12 @@ elif best_name == "Decision Tree":
     param_grid = {
         "model__max_depth": [3, 5, 7, 10],
         "model__min_samples_leaf": [1, 3, 5],
+    }
+elif best_name == "XGBoost":
+    param_grid = {
+        "model__n_estimators": [200, 300, 400],
+        "model__max_depth": [3, 4, 6],
+        "model__learning_rate": [0.03, 0.05, 0.1],
     }
 else:
     param_grid = {
@@ -195,7 +217,7 @@ plt.savefig("outputs/confusion_matrix.png", dpi=120)
 plt.close()
 
 # 8d. Feature importance (tree-based models only)
-if best_name in ("Random Forest", "Decision Tree"):
+if best_name in ("Random Forest", "Decision Tree", "XGBoost"):
     feature_names = best_pipe.named_steps["preprocess"].get_feature_names_out()
     importances = best_pipe.named_steps["model"].feature_importances_
     imp_df = pd.Series(importances, index=feature_names).sort_values(ascending=False).head(15)
@@ -208,4 +230,33 @@ if best_name in ("Random Forest", "Decision Tree"):
     plt.close()
 
 print("\nAll plots saved to outputs/")
+
+# ---------------------------------------------------------------------------
+# 9. Extra visualizations (Wareesha's additions)
+# ---------------------------------------------------------------------------
+# 9a. Correlation heatmap — how the numeric features (incl. new engineered
+#     ones) relate to each other and to the target
+plt.figure(figsize=(9, 7))
+corr = df[numeric_cols + [target]].corr()
+sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm", center=0, annot_kws={"size": 7})
+plt.title("Correlation Heatmap - Numeric Features & Target")
+plt.tight_layout()
+plt.savefig("outputs/correlation_heatmap.png", dpi=120)
+plt.close()
+
+# 9b. How well the new engineered features separate good vs bad applicants
+new_features = ["debt_to_income_ratio", "credit_history_score", "stability_score"]
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
+risk_labels = df["default"].map({0: "Good", 1: "Bad"})
+for ax, col in zip(axes, new_features):
+    sns.boxplot(x=risk_labels, y=df[col], hue=risk_labels, ax=ax,
+                palette={"Good": "#4C72B0", "Bad": "#C44E52"}, legend=False)
+    ax.set_title(col)
+    ax.set_xlabel("Credit Risk")
+fig.suptitle("New Engineered Features by Credit Risk Class")
+plt.tight_layout()
+plt.savefig("outputs/engineered_features_boxplot.png", dpi=120)
+plt.close()
+
+print("Extra plots (correlation heatmap, engineered feature boxplots) saved to outputs/")
 print("Done.")
